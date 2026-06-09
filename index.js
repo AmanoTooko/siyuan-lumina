@@ -437,9 +437,9 @@ module.exports = class ShuoshuoPlugin extends Plugin {
         this.dailyNoteIconColorWeekday = ''; // 工作日图标颜色
         this.dailyNoteIconColorWeekend = ''; // 周末图标颜色
         this.viewStyle = 'list'; // 'list' 平铺, 'card' 卡片
-        this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [] };
-        this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '' };
-        this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '' };
+        this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [], useForwardProxy: false };
+        this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false };
+        this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false };
         this.reviewConfig = { ...DEFAULT_REVIEW_CONFIG };
         this.reviewHistory = {}; // {noteId: timestamp} 记录每条笔记上次回顾时间
         this.selectedDate = null;
@@ -3741,14 +3741,22 @@ ipcRenderer.on('lumina-close', () => {
                                     <input type="text" id="flomo-username" class="north-shuoshuo-input-field" placeholder="请输入 flomo 登录邮箱或手机号">
                                 </div>
                                 
-                                <div class="north-shuoshuo-form-row" style="margin-bottom: 12px;">
-                                    <label class="north-shuoshuo-form-label">密码</label>
-                                    <input type="password" id="flomo-password" class="north-shuoshuo-input-field" placeholder="请输入 flomo 密码">
-                                </div>
-                                
-                                <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
-                                    <button class="north-shuoshuo-btn north-shuoshuo-btn-primary" id="flomo-login-btn">登录</button>
-                                    <button class="north-shuoshuo-btn north-shuoshuo-btn-secondary" id="flomo-logout-btn" style="display: none;">退出登录</button>
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 12px;">
+                                        <label class="north-shuoshuo-form-label">密码</label>
+                                        <input type="password" id="flomo-password" class="north-shuoshuo-input-field" placeholder="请输入 flomo 密码">
+                                    </div>
+
+                                    <div class="north-shuoshuo-toggle-row" style="border-top: 1px solid color-mix(in srgb, var(--b3-border-color) 30%, transparent); padding-top: 12px; margin-top: 12px;">
+                                        <div class="north-shuoshuo-toggle-info">
+                                            <h4>使用思源转发请求</h4>
+                                            <p>开启后，Flomo 登录、同步和远程图片下载会通过思源 /api/network/forwardProxy 请求，适合测试网络代理或跨域访问。</p>
+                                        </div>
+                                        <div class="north-shuoshuo-switch ${this.flomoConfig.useForwardProxy ? 'on' : ''}" id="flomo-forward-proxy-switch"></div>
+                                    </div>
+
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
+                                        <button class="north-shuoshuo-btn north-shuoshuo-btn-primary" id="flomo-login-btn">登录</button>
+                                        <button class="north-shuoshuo-btn north-shuoshuo-btn-secondary" id="flomo-logout-btn" style="display: none;">退出登录</button>
                                 </div>
                             </div>
 
@@ -3861,14 +3869,22 @@ ipcRenderer.on('lumina-close', () => {
                                     <input type="text" id="writeathon-token" class="north-shuoshuo-input-field" placeholder="请输入写拉松集成 Token">
                                 </div>
                                 
-                                <div class="north-shuoshuo-form-row" style="margin-bottom: 10px;">
-                                    <label class="north-shuoshuo-form-label">用户 ID</label>
-                                    <input type="text" id="writeathon-userid" class="north-shuoshuo-input-field" placeholder="请输入用户 ID（在写拉松设置→集成中获取）">
-                                </div>
-                                
-                                <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
-                                    <button class="north-shuoshuo-btn north-shuoshuo-btn-primary" id="writeathon-verify-btn">验证并保存</button>
-                                    <button class="north-shuoshuo-btn north-shuoshuo-btn-secondary" id="writeathon-clear-btn" style="display: none;">清除配置</button>
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 10px;">
+                                        <label class="north-shuoshuo-form-label">用户 ID</label>
+                                        <input type="text" id="writeathon-userid" class="north-shuoshuo-input-field" placeholder="请输入用户 ID（在写拉松设置→集成中获取）">
+                                    </div>
+
+                                    <div class="north-shuoshuo-toggle-row" style="border-top: 1px solid color-mix(in srgb, var(--b3-border-color) 30%, transparent); padding-top: 12px; margin-top: 12px;">
+                                        <div class="north-shuoshuo-toggle-info">
+                                            <h4>使用思源转发请求</h4>
+                                            <p>开启后，写拉松验证、同步和远程图片下载会通过思源 /api/network/forwardProxy 请求，适合测试网络代理或跨域访问。</p>
+                                        </div>
+                                        <div class="north-shuoshuo-switch ${this.writeathonConfig.useForwardProxy ? 'on' : ''}" id="writeathon-forward-proxy-switch"></div>
+                                    </div>
+
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
+                                        <button class="north-shuoshuo-btn north-shuoshuo-btn-primary" id="writeathon-verify-btn">验证并保存</button>
+                                        <button class="north-shuoshuo-btn north-shuoshuo-btn-secondary" id="writeathon-clear-btn" style="display: none;">清除配置</button>
                                 </div>
                             </div>
 
@@ -3972,14 +3988,22 @@ ipcRenderer.on('lumina-close', () => {
                                     <input type="text" id="memos-host" class="north-shuoshuo-input-field" placeholder="如：https://memos.example.com">
                                 </div>
                                 
-                                <div class="north-shuoshuo-form-row" style="margin-bottom: 10px;">
-                                    <label class="north-shuoshuo-form-label">Access Token</label>
-                                    <input type="password" id="memos-token" class="north-shuoshuo-input-field" placeholder="请输入 Memos Access Token">
-                                </div>
-                                
-                                <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
-                                    <button class="north-shuoshuo-btn north-shuoshuo-btn-primary" id="memos-verify-btn">验证并保存</button>
-                                    <button class="north-shuoshuo-btn north-shuoshuo-btn-secondary" id="memos-clear-btn" style="display: none;">清除配置</button>
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 10px;">
+                                        <label class="north-shuoshuo-form-label">Access Token</label>
+                                        <input type="password" id="memos-token" class="north-shuoshuo-input-field" placeholder="请输入 Memos Access Token">
+                                    </div>
+
+                                    <div class="north-shuoshuo-toggle-row" style="border-top: 1px solid color-mix(in srgb, var(--b3-border-color) 30%, transparent); padding-top: 12px; margin-top: 12px;">
+                                        <div class="north-shuoshuo-toggle-info">
+                                            <h4>使用思源转发请求</h4>
+                                            <p>开启后，Memos 验证、同步和附件图片下载会通过思源 /api/network/forwardProxy 请求。内网 Memos 实例建议保持关闭。</p>
+                                        </div>
+                                        <div class="north-shuoshuo-switch ${this.memosConfig.useForwardProxy ? 'on' : ''}" id="memos-forward-proxy-switch"></div>
+                                    </div>
+
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
+                                        <button class="north-shuoshuo-btn north-shuoshuo-btn-primary" id="memos-verify-btn">验证并保存</button>
+                                        <button class="north-shuoshuo-btn north-shuoshuo-btn-secondary" id="memos-clear-btn" style="display: none;">清除配置</button>
                                 </div>
                             </div>
 
@@ -19113,14 +19137,14 @@ ipcRenderer.on('lumina-close', () => {
             };
         }
 
-        if (flomoLogoutBtn) {
-            flomoLogoutBtn.onclick = async () => {
-                this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [] };
-                await this.saveConfig();
-                if (flomoUsername) flomoUsername.value = '';
-                if (flomoPassword) flomoPassword.value = '';
-                this.updateFlomoUI();
-                showMessage('已退出登录');
+            if (flomoLogoutBtn) {
+                flomoLogoutBtn.onclick = async () => {
+                    this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [], useForwardProxy: this.flomoConfig.useForwardProxy === true };
+                    await this.saveConfig();
+                    if (flomoUsername) flomoUsername.value = '';
+                    if (flomoPassword) flomoPassword.value = '';
+                    this.updateFlomoUI();
+                    showMessage('已退出登录');
             };
         }
 
@@ -19155,13 +19179,23 @@ ipcRenderer.on('lumina-close', () => {
 
         // LifeLog 自动分类开关
         const lifelogClassifySwitch = this.container.querySelector('#flomo-lifelog-classify-switch');
-        if (lifelogClassifySwitch) {
-            lifelogClassifySwitch.onclick = async () => {
-                this.flomoConfig.flomoLifeLogAutoClassify = !this.flomoConfig.flomoLifeLogAutoClassify;
-                lifelogClassifySwitch.classList.toggle('on', this.flomoConfig.flomoLifeLogAutoClassify);
-                await this.saveConfig();
-            };
-        }
+            if (lifelogClassifySwitch) {
+                lifelogClassifySwitch.onclick = async () => {
+                    this.flomoConfig.flomoLifeLogAutoClassify = !this.flomoConfig.flomoLifeLogAutoClassify;
+                    lifelogClassifySwitch.classList.toggle('on', this.flomoConfig.flomoLifeLogAutoClassify);
+                    await this.saveConfig();
+                };
+            }
+
+            const flomoForwardProxySwitch = this.container.querySelector('#flomo-forward-proxy-switch');
+            if (flomoForwardProxySwitch) {
+                flomoForwardProxySwitch.onclick = async () => {
+                    this.flomoConfig.useForwardProxy = !this.flomoConfig.useForwardProxy;
+                    flomoForwardProxySwitch.classList.toggle('on', this.flomoConfig.useForwardProxy);
+                    await this.saveConfig();
+                    showMessage(this.flomoConfig.useForwardProxy ? 'Flomo 已启用思源转发请求' : 'Flomo 已关闭思源转发请求');
+                };
+            }
 
         // Flomo 目标选择
         const flomoTargetItems = this.container.querySelectorAll('.flomo-target');
@@ -19360,14 +19394,14 @@ ipcRenderer.on('lumina-close', () => {
             };
         }
 
-        if (clearBtn) {
-            clearBtn.onclick = async () => {
-                this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '' };
-                await this.saveConfig();
-                if (tokenInput) tokenInput.value = '';
-                if (userIdInput) userIdInput.value = '';
-                this.updateWriteathonUI();
-                showMessage('已清除配置');
+            if (clearBtn) {
+                clearBtn.onclick = async () => {
+                    this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: this.writeathonConfig.useForwardProxy === true };
+                    await this.saveConfig();
+                    if (tokenInput) tokenInput.value = '';
+                    if (userIdInput) userIdInput.value = '';
+                    this.updateWriteathonUI();
+                    showMessage('已清除配置');
             };
         }
 
@@ -19398,11 +19432,21 @@ ipcRenderer.on('lumina-close', () => {
             };
         }
 
-        if (refreshSpacesBtn) {
-            refreshSpacesBtn.onclick = async () => {
-                await this.loadWriteathonSpaces();
-            };
-        }
+            if (refreshSpacesBtn) {
+                refreshSpacesBtn.onclick = async () => {
+                    await this.loadWriteathonSpaces();
+                };
+            }
+
+            const writeathonForwardProxySwitch = this.container.querySelector('#writeathon-forward-proxy-switch');
+            if (writeathonForwardProxySwitch) {
+                writeathonForwardProxySwitch.onclick = async () => {
+                    this.writeathonConfig.useForwardProxy = !this.writeathonConfig.useForwardProxy;
+                    writeathonForwardProxySwitch.classList.toggle('on', this.writeathonConfig.useForwardProxy);
+                    await this.saveConfig();
+                    showMessage(this.writeathonConfig.useForwardProxy ? '写拉松已启用思源转发请求' : '写拉松已关闭思源转发请求');
+                };
+            }
 
         // 空间选择器变化时保存
         const spaceSelect = this.container.querySelector('#writeathon-space-select');
@@ -19489,14 +19533,14 @@ ipcRenderer.on('lumina-close', () => {
             };
         }
 
-        if (clearBtn) {
-            clearBtn.onclick = async () => {
-                this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '' };
-                await this.saveConfig();
-                if (hostInput) hostInput.value = '';
-                if (tokenInput) tokenInput.value = '';
-                this.updateMemosUI();
-                showMessage('已清除配置');
+            if (clearBtn) {
+                clearBtn.onclick = async () => {
+                    this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: this.memosConfig.useForwardProxy === true };
+                    await this.saveConfig();
+                    if (hostInput) hostInput.value = '';
+                    if (tokenInput) tokenInput.value = '';
+                    this.updateMemosUI();
+                    showMessage('已清除配置');
             };
         }
 
@@ -19528,9 +19572,19 @@ ipcRenderer.on('lumina-close', () => {
         }
 
         // Memos 目标单选框
-        const memosTargetItems = this.container.querySelectorAll('.memos-target');
-        const memosNotebookRow = this.container.querySelector('#memos-notebook-row');
-        const memosDocRow = this.container.querySelector('#memos-doc-row');
+            const memosTargetItems = this.container.querySelectorAll('.memos-target');
+            const memosNotebookRow = this.container.querySelector('#memos-notebook-row');
+            const memosDocRow = this.container.querySelector('#memos-doc-row');
+
+            const memosForwardProxySwitch = this.container.querySelector('#memos-forward-proxy-switch');
+            if (memosForwardProxySwitch) {
+                memosForwardProxySwitch.onclick = async () => {
+                    this.memosConfig.useForwardProxy = !this.memosConfig.useForwardProxy;
+                    memosForwardProxySwitch.classList.toggle('on', this.memosConfig.useForwardProxy);
+                    await this.saveConfig();
+                    showMessage(this.memosConfig.useForwardProxy ? 'Memos 已启用思源转发请求' : 'Memos 已关闭思源转发请求');
+                };
+            }
         
         memosTargetItems.forEach(item => {
             item.addEventListener('click', () => {
@@ -20561,9 +20615,9 @@ ipcRenderer.on('lumina-close', () => {
                 this.dailyNoteIconColorWeekday = data.dailyNoteIconColorWeekday || '';
                 this.dailyNoteIconColorWeekend = data.dailyNoteIconColorWeekend || '';
                 this.viewStyle = data.viewStyle === 'card' ? 'card' : 'list';
-                this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [], ...(data.flomoConfig || data.flomo || {}) };
-                this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', ...(data.writeathonConfig || data.writeathon || {}) };
-                this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', ...(data.memosConfig || data.memos || {}) };
+                    this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [], useForwardProxy: false, ...(data.flomoConfig || data.flomo || {}) };
+                    this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false, ...(data.writeathonConfig || data.writeathon || {}) };
+                    this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false, ...(data.memosConfig || data.memos || {}) };
                 this.reviewConfig = { ...DEFAULT_REVIEW_CONFIG, ...(data.reviewConfig || data.review || {}) };
                 // 优先保留已有的 tagIcons（防止意外覆盖），只有在 data.tagIcons 有值时才更新
                 if (data.tagIcons && Object.keys(data.tagIcons).length > 0) {
@@ -20724,11 +20778,86 @@ ipcRenderer.on('lumina-close', () => {
             } catch (e) {
                 console.warn("保存配置失败", e);
             }
-        });
-    }
+            });
+        }
 
-    // 应用视图样式到笔记列表
-    async applyViewStyle() {
+        getForwardProxyHeaders(headers = {}) {
+            return Object.entries(headers || {})
+                .filter(([, value]) => value !== undefined && value !== null)
+                .map(([key, value]) => ({ [key]: String(value) }));
+        }
+
+        createForwardProxyResponse(data) {
+            const headers = new Headers();
+            const rawHeaders = data?.headers || {};
+            Object.entries(rawHeaders).forEach(([key, value]) => {
+                if (Array.isArray(value)) {
+                    headers.set(key, value.join(', '));
+                } else if (value !== undefined && value !== null) {
+                    headers.set(key, String(value));
+                }
+            });
+            if (data?.contentType && !headers.has('content-type')) {
+                headers.set('content-type', data.contentType);
+            }
+
+            const status = Number(data?.status || 0);
+            return {
+                ok: status >= 200 && status < 300,
+                status,
+                statusText: status ? `HTTP ${status}` : '',
+                headers,
+                url: data?.url || '',
+                text: async () => data?.body || '',
+                json: async () => JSON.parse(data?.body || 'null'),
+                blob: async () => {
+                    const contentType = headers.get('content-type') || data?.contentType || 'application/octet-stream';
+                    if (data?.bodyEncoding === 'base64' || data?.bodyEncoding === 'base64-std') {
+                        const binary = atob(data.body || '');
+                        const bytes = new Uint8Array(binary.length);
+                        for (let i = 0; i < binary.length; i++) {
+                            bytes[i] = binary.charCodeAt(i);
+                        }
+                        return new Blob([bytes], { type: contentType });
+                    }
+                    return new Blob([data?.body || ''], { type: contentType });
+                }
+            };
+        }
+
+        async externalFetch(url, options = {}, config = {}) {
+            if (!config.useForwardProxy) {
+                return fetch(url, options);
+            }
+
+            const headers = { ...(options.headers || {}) };
+            const contentType = headers['Content-Type'] || headers['content-type'] || config.contentType || 'application/json';
+            const payload = options.body !== undefined ? options.body : '';
+            const responseEncoding = config.responseEncoding || 'text';
+
+            const response = await fetch('/api/network/forwardProxy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    url: String(url),
+                    method: options.method || 'GET',
+                    timeout: config.timeout || 30000,
+                    contentType,
+                    headers: this.getForwardProxyHeaders(headers),
+                    payload,
+                    payloadEncoding: 'text',
+                    responseEncoding
+                })
+            });
+            const result = await response.json();
+            if (result.code !== 0) {
+                throw new Error(result.msg || '思源转发请求失败');
+            }
+            return this.createForwardProxyResponse(result.data || {});
+        }
+
+        // 应用视图样式到笔记列表
+        async applyViewStyle() {
         const listEl = this.container?.querySelector('#shuoshuo-notes-list');
         if (!listEl) return;
         
@@ -21488,14 +21617,14 @@ ipcRenderer.on('lumina-close', () => {
             
             params.sign = this.createFlomoSign(params);
             
-            const response = await fetch(`${FLOMO_API_BASE}/user/login_by_email`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                },
-                body: JSON.stringify(params)
-            });
+                const response = await this.externalFetch(`${FLOMO_API_BASE}/user/login_by_email`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                    },
+                    body: JSON.stringify(params)
+                }, { useForwardProxy: this.flomoConfig.useForwardProxy === true });
             
             const data = await response.json();
             
@@ -21555,14 +21684,14 @@ ipcRenderer.on('lumina-close', () => {
                 const url = new URL(`${FLOMO_API_BASE}/memo/updated`);
                 url.search = new URLSearchParams(params).toString();
                 
-                const response = await fetch(url, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${this.flomoConfig.accessToken}`,
-                        'Content-Type': 'application/json',
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                    }
-                });
+                    const response = await this.externalFetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${this.flomoConfig.accessToken}`,
+                            'Content-Type': 'application/json',
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                        }
+                    }, { useForwardProxy: this.flomoConfig.useForwardProxy === true });
                 
                 const data = await response.json();
                 
@@ -21607,12 +21736,17 @@ ipcRenderer.on('lumina-close', () => {
     }
 
     // 下载远程图片并上传到本地 assets
-    async downloadRemoteImage(imageUrl, fileName) {
-        try {
-            console.log(`开始下载图片: ${imageUrl}`);
-            
-            // 下载远程图片
-            const response = await fetch(imageUrl);
+        async downloadRemoteImage(imageUrl, fileName, options = {}) {
+            try {
+                console.log(`开始下载图片: ${imageUrl}`);
+
+                // 下载远程图片
+                const response = await this.externalFetch(imageUrl, {}, {
+                    useForwardProxy: options.useForwardProxy === true,
+                    responseEncoding: options.useForwardProxy === true ? 'base64' : 'text',
+                    contentType: 'application/octet-stream',
+                    timeout: 60000
+                });
             if (!response.ok) {
                 console.error(`下载图片失败: ${imageUrl}, 状态: ${response.status}`);
                 return null;
@@ -21723,7 +21857,7 @@ ipcRenderer.on('lumina-close', () => {
                     if (isRemoteUrl) {
                         // 下载并转换为本地图片
                         showMessage(`正在下载图片: ${fileName}...`);
-                        const localPath = await this.downloadRemoteImage(fileUrl, fileName);
+	                        const localPath = await this.downloadRemoteImage(fileUrl, fileName, { useForwardProxy: this.flomoConfig.useForwardProxy === true });
                         if (localPath) {
                             content += `\n![${fileName}](${localPath})`;
                         } else {
@@ -22135,7 +22269,7 @@ ipcRenderer.on('lumina-close', () => {
                         if (isRemoteUrl) {
                             // 下载并转换为本地图片
                             showMessage(`正在下载图片: ${fileName}...`);
-                            const localPath = await this.downloadRemoteImage(fileUrl, fileName);
+                                const localPath = await this.downloadRemoteImage(fileUrl, fileName, { useForwardProxy: this.flomoConfig.useForwardProxy === true });
                             if (localPath) {
                                 memoContent += `\n![${fileName}](${localPath})`;
                             } else {
@@ -22194,10 +22328,10 @@ ipcRenderer.on('lumina-close', () => {
             'x-writeathon-token': this.writeathonConfig.token || ''
         };
         
-        const response = await fetch(url, {
-            ...options,
-            headers: { ...headers, ...options.headers }
-        });
+            const response = await this.externalFetch(url, {
+                ...options,
+                headers: { ...headers, ...options.headers }
+            }, { useForwardProxy: this.writeathonConfig.useForwardProxy === true });
         
         const data = await response.json();
         return data;
@@ -22208,13 +22342,13 @@ ipcRenderer.on('lumina-close', () => {
         try {
             // 临时使用传入的 token 验证
             const url = `${WRITEATHON_API_BASE}/v1/me`;
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-writeathon-token': token
-                }
-            });
+                const response = await this.externalFetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-writeathon-token': token
+                    }
+                }, { useForwardProxy: this.writeathonConfig.useForwardProxy === true });
             
             const data = await response.json();
             
@@ -22413,7 +22547,7 @@ ipcRenderer.on('lumina-close', () => {
         let result = content;
         for (const img of matches) {
             showMessage(`正在下载图片...`);
-            const localPath = await this.downloadRemoteImage(img.url, img.alt || 'image.png');
+	            const localPath = await this.downloadRemoteImage(img.url, img.alt || 'image.png', { useForwardProxy: this.writeathonConfig.useForwardProxy === true });
             if (localPath) {
                 result = result.replace(img.full, `![${img.alt}](${localPath})`);
             }
@@ -22611,14 +22745,14 @@ ipcRenderer.on('lumina-close', () => {
         // 尝试多种认证头格式
         let response;
         try {
-            response = await fetch(url, {
-                ...options,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${this.memosConfig.token || ''}`,
-                    ...options.headers
-                }
-            });
+                response = await this.externalFetch(url, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${this.memosConfig.token || ''}`,
+                        ...options.headers
+                    }
+                }, { useForwardProxy: this.memosConfig.useForwardProxy === true });
         } catch (e) {
             console.warn('Memos 请求失败（Bearer）:', e.message);
             throw e;
@@ -22627,14 +22761,14 @@ ipcRenderer.on('lumina-close', () => {
         // 如果 401，尝试不带 Bearer 的格式
         if (response.status === 401) {
             console.log('Memos 请求 401，尝试不带 Bearer 的认证头');
-            response = await fetch(url, {
-                ...options,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': this.memosConfig.token || '',
-                    ...options.headers
-                }
-            });
+                response = await this.externalFetch(url, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': this.memosConfig.token || '',
+                        ...options.headers
+                    }
+                }, { useForwardProxy: this.memosConfig.useForwardProxy === true });
         }
         
         if (!response.ok) {
@@ -22665,13 +22799,13 @@ ipcRenderer.on('lumina-close', () => {
                 for (const headers of authHeaders) {
                     try {
                         console.log(`Memos 验证尝试: ${baseUrl}${path}`, headers);
-                        const response = await fetch(`${baseUrl}${path}`, {
-                            method: 'GET',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                ...headers
-                            }
-                        });
+                            const response = await this.externalFetch(`${baseUrl}${path}`, {
+                                method: 'GET',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    ...headers
+                                }
+                            }, { useForwardProxy: this.memosConfig.useForwardProxy === true });
                         
                         console.log(`Memos 验证响应: ${path}`, response.status, response.statusText);
                         
@@ -22692,10 +22826,10 @@ ipcRenderer.on('lumina-close', () => {
             
             // 最后尝试不认证直接访问（某些公开实例）
             try {
-                const publicResponse = await fetch(`${baseUrl}/api/v1/memos?pageSize=1`, {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json' }
-                });
+                    const publicResponse = await this.externalFetch(`${baseUrl}/api/v1/memos?pageSize=1`, {
+                        method: 'GET',
+                        headers: { 'Content-Type': 'application/json' }
+                    }, { useForwardProxy: this.memosConfig.useForwardProxy === true });
                 if (publicResponse.ok) {
                     return { success: true, message: '验证成功（公开实例）' };
                 }
@@ -22851,7 +22985,7 @@ ipcRenderer.on('lumina-close', () => {
             if (isImage && !res.externalLink) {
                 // 下载图片到本地
                 showMessage(`正在下载图片: ${filename}...`);
-                const localPath = await this.downloadRemoteImage(resourceUrl, filename);
+	                const localPath = await this.downloadRemoteImage(resourceUrl, filename, { useForwardProxy: this.memosConfig.useForwardProxy === true });
                 if (localPath) {
                     resourceUrl = localPath;
                 }
