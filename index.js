@@ -79,6 +79,7 @@ const FLOMO_API_BASE = "https://flomoapp.com/api/v1";
 const FLOMO_SECRET = "dbbc3dd73364b4084c3a69346e0ce2b2";
 const FLOMO_API_KEY = "flomo_web";
 const FLOMO_APP_VERSION = "2.0";
+const DEFAULT_SYNC_NETWORK_CONFIG = { httpProxy: '' };
 
 
 // 标签颜色池（10种）
@@ -440,6 +441,7 @@ module.exports = class ShuoshuoPlugin extends Plugin {
         this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [], useForwardProxy: false };
         this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false };
         this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false };
+        this.syncNetworkConfig = { ...DEFAULT_SYNC_NETWORK_CONFIG };
         this.reviewConfig = { ...DEFAULT_REVIEW_CONFIG };
         this.reviewHistory = {}; // {noteId: timestamp} 记录每条笔记上次回顾时间
         this.selectedDate = null;
@@ -3749,9 +3751,15 @@ ipcRenderer.on('lumina-close', () => {
                                     <div class="north-shuoshuo-toggle-row" style="border-top: 1px solid color-mix(in srgb, var(--b3-border-color) 30%, transparent); padding-top: 12px; margin-top: 12px;">
                                         <div class="north-shuoshuo-toggle-info">
                                             <h4>使用思源转发请求</h4>
-                                            <p>开启后，Flomo 登录、同步和远程图片下载会通过思源 /api/network/forwardProxy 请求，适合测试网络代理或跨域访问。</p>
+                                            <p>开启后，Flomo 登录、同步和远程图片下载会通过思源 /api/network/forwardProxy 请求。若填写下方 HTTP 代理，则优先使用手动代理。</p>
                                         </div>
                                         <div class="north-shuoshuo-switch ${this.flomoConfig.useForwardProxy ? 'on' : ''}" id="flomo-forward-proxy-switch"></div>
+                                    </div>
+
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 12px;">
+                                        <label class="north-shuoshuo-form-label">同步 HTTP 代理</label>
+                                        <input type="text" id="flomo-http-proxy" class="north-shuoshuo-input-field lumina-sync-http-proxy" placeholder="例如：http://10.0.0.2:7890" value="${this.escapeHtml(this.syncNetworkConfig?.httpProxy || '')}">
+                                        <div class="north-shuoshuo-form-hint" style="margin-top: 6px; font-size: 12px; color: #888;">填写后，Flomo/Memos/写拉松同步请求和远程图片下载会优先走此 HTTP 代理。仅支持桌面端。</div>
                                     </div>
 
                                     <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
@@ -3877,9 +3885,15 @@ ipcRenderer.on('lumina-close', () => {
                                     <div class="north-shuoshuo-toggle-row" style="border-top: 1px solid color-mix(in srgb, var(--b3-border-color) 30%, transparent); padding-top: 12px; margin-top: 12px;">
                                         <div class="north-shuoshuo-toggle-info">
                                             <h4>使用思源转发请求</h4>
-                                            <p>开启后，写拉松验证、同步和远程图片下载会通过思源 /api/network/forwardProxy 请求，适合测试网络代理或跨域访问。</p>
+                                            <p>开启后，写拉松验证、同步和远程图片下载会通过思源 /api/network/forwardProxy 请求。若填写下方 HTTP 代理，则优先使用手动代理。</p>
                                         </div>
                                         <div class="north-shuoshuo-switch ${this.writeathonConfig.useForwardProxy ? 'on' : ''}" id="writeathon-forward-proxy-switch"></div>
+                                    </div>
+
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 12px;">
+                                        <label class="north-shuoshuo-form-label">同步 HTTP 代理</label>
+                                        <input type="text" id="writeathon-http-proxy" class="north-shuoshuo-input-field lumina-sync-http-proxy" placeholder="例如：http://10.0.0.2:7890" value="${this.escapeHtml(this.syncNetworkConfig?.httpProxy || '')}">
+                                        <div class="north-shuoshuo-form-hint" style="margin-top: 6px; font-size: 12px; color: #888;">填写后，Flomo/Memos/写拉松同步请求和远程图片下载会优先走此 HTTP 代理。仅支持桌面端。</div>
                                     </div>
 
                                     <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
@@ -3996,9 +4010,15 @@ ipcRenderer.on('lumina-close', () => {
                                     <div class="north-shuoshuo-toggle-row" style="border-top: 1px solid color-mix(in srgb, var(--b3-border-color) 30%, transparent); padding-top: 12px; margin-top: 12px;">
                                         <div class="north-shuoshuo-toggle-info">
                                             <h4>使用思源转发请求</h4>
-                                            <p>开启后，Memos 验证、同步和附件图片下载会通过思源 /api/network/forwardProxy 请求。内网 Memos 实例建议保持关闭。</p>
+                                            <p>开启后，Memos 验证、同步和附件图片下载会通过思源 /api/network/forwardProxy 请求。若填写下方 HTTP 代理，则优先使用手动代理。内网 Memos 实例建议保持关闭。</p>
                                         </div>
                                         <div class="north-shuoshuo-switch ${this.memosConfig.useForwardProxy ? 'on' : ''}" id="memos-forward-proxy-switch"></div>
+                                    </div>
+
+                                    <div class="north-shuoshuo-form-row" style="margin-bottom: 12px;">
+                                        <label class="north-shuoshuo-form-label">同步 HTTP 代理</label>
+                                        <input type="text" id="memos-http-proxy" class="north-shuoshuo-input-field lumina-sync-http-proxy" placeholder="例如：http://10.0.0.2:7890" value="${this.escapeHtml(this.syncNetworkConfig?.httpProxy || '')}">
+                                        <div class="north-shuoshuo-form-hint" style="margin-top: 6px; font-size: 12px; color: #888;">填写后，Flomo/Memos/写拉松同步请求和远程图片下载会优先走此 HTTP 代理。仅支持桌面端。</div>
                                     </div>
 
                                     <div class="north-shuoshuo-form-row" style="margin-bottom: 0;">
@@ -18886,6 +18906,7 @@ ipcRenderer.on('lumina-close', () => {
                 const activeMorandi = this.container.querySelector('.north-shuoshuo-morandi-option.selected');
                 if (activeMorandi) this.morandiColor = activeMorandi.dataset.color;
 
+                this.saveSyncNetworkProxyFromInputs();
                 this.notebookId = notebookId;
                 const prevAutoSync = this.autoSync;
                 this.autoSync = autoSync;
@@ -19054,6 +19075,9 @@ ipcRenderer.on('lumina-close', () => {
         // ==================== 回顾设置事件绑定 ====================
         this.bindReviewSettingsEvents();
 
+        // ==================== 同步网络设置事件绑定 ====================
+        this.bindSyncNetworkProxyEvents();
+
         // ==================== Flomo 同步事件绑定 ====================
         this.bindFlomoEvents();
 
@@ -19112,6 +19136,8 @@ ipcRenderer.on('lumina-close', () => {
 
         if (flomoLoginBtn) {
             flomoLoginBtn.onclick = async () => {
+                this.saveSyncNetworkProxyFromInputs();
+                await this.saveConfig();
                 const username = flomoUsername?.value?.trim();
                 const password = flomoPassword?.value?.trim();
                 
@@ -19152,6 +19178,7 @@ ipcRenderer.on('lumina-close', () => {
         const flomoSyncBtn = this.container.querySelector('#flomo-sync-btn');
         if (flomoSyncBtn) {
             flomoSyncBtn.onclick = async () => {
+                this.saveSyncNetworkProxyFromInputs();
                 // 保存当前选择的同步目标
                 const targetRadio = this.container.querySelector('input[name="flomo-target"]:checked');
                 this.flomoConfig.syncTarget = targetRadio?.value || 'dailynote';
@@ -19364,6 +19391,8 @@ ipcRenderer.on('lumina-close', () => {
 
         if (verifyBtn) {
             verifyBtn.onclick = async () => {
+                this.saveSyncNetworkProxyFromInputs();
+                await this.saveConfig();
                 const token = tokenInput?.value?.trim();
                 const userId = userIdInput?.value?.trim();
                 
@@ -19407,6 +19436,7 @@ ipcRenderer.on('lumina-close', () => {
 
         if (syncBtn) {
             syncBtn.onclick = async () => {
+                this.saveSyncNetworkProxyFromInputs();
                 // 保存当前选择的同步目标
                 const targetRadio = this.container.querySelector('input[name="writeathon-target"]:checked');
                 this.writeathonConfig.syncTarget = targetRadio?.value || 'shuoshuo';
@@ -19505,6 +19535,8 @@ ipcRenderer.on('lumina-close', () => {
 
         if (verifyBtn) {
             verifyBtn.onclick = async () => {
+                this.saveSyncNetworkProxyFromInputs();
+                await this.saveConfig();
                 const host = hostInput?.value?.trim();
                 const token = tokenInput?.value?.trim();
                 
@@ -19546,6 +19578,7 @@ ipcRenderer.on('lumina-close', () => {
 
         if (syncBtn) {
             syncBtn.onclick = async () => {
+                this.saveSyncNetworkProxyFromInputs();
                 // 保存当前选择的同步目标
                 const targetRadio = this.container.querySelector('input[name="memos-target"]:checked');
                 this.memosConfig.syncTarget = targetRadio?.value || 'shuoshuo';
@@ -20618,6 +20651,7 @@ ipcRenderer.on('lumina-close', () => {
                     this.flomoConfig = { username: '', password: '', accessToken: '', lastSyncTime: '', syncTarget: 'dailynote', syncDocId: '', flomoLifeLogAutoClassify: false, flomoSyncedSlugs: [], useForwardProxy: false, ...(data.flomoConfig || data.flomo || {}) };
                     this.writeathonConfig = { token: '', userId: '', spaceId: '', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false, ...(data.writeathonConfig || data.writeathon || {}) };
                     this.memosConfig = { host: '', token: '', version: 'v2', lastSyncTime: '', syncTarget: 'shuoshuo', syncDocId: '', useForwardProxy: false, ...(data.memosConfig || data.memos || {}) };
+                this.syncNetworkConfig = { ...DEFAULT_SYNC_NETWORK_CONFIG, ...(data.syncNetworkConfig || {}) };
                 this.reviewConfig = { ...DEFAULT_REVIEW_CONFIG, ...(data.reviewConfig || data.review || {}) };
                 // 优先保留已有的 tagIcons（防止意外覆盖），只有在 data.tagIcons 有值时才更新
                 if (data.tagIcons && Object.keys(data.tagIcons).length > 0) {
@@ -20727,6 +20761,7 @@ ipcRenderer.on('lumina-close', () => {
                     flomoConfig: this.flomoConfig,
                     writeathonConfig: this.writeathonConfig,
                     memosConfig: this.memosConfig,
+                    syncNetworkConfig: this.syncNetworkConfig || { ...DEFAULT_SYNC_NETWORK_CONFIG },
                     reviewConfig: this.reviewConfig,
                     tagIcons: this.tagIcons,
                     pinnedTags: this.pinnedTags,
@@ -20787,6 +20822,260 @@ ipcRenderer.on('lumina-close', () => {
                 .map(([key, value]) => ({ [key]: String(value) }));
         }
 
+        normalizeSyncHttpProxy(proxyUrl = '') {
+            const trimmed = String(proxyUrl || '').trim();
+            if (!trimmed) return '';
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.protocol !== 'http:') return '';
+                if (!parsed.hostname || !parsed.port) return '';
+                return parsed.toString();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        getSyncHttpProxy() {
+            return this.normalizeSyncHttpProxy(this.syncNetworkConfig?.httpProxy || '');
+        }
+
+        saveSyncNetworkProxyFromInputs() {
+            const proxyInput = this.container?.querySelector('.lumina-sync-http-proxy');
+            if (!proxyInput) return;
+            if (!this.syncNetworkConfig) this.syncNetworkConfig = { ...DEFAULT_SYNC_NETWORK_CONFIG };
+            this.syncNetworkConfig.httpProxy = proxyInput.value.trim();
+            this.syncSyncNetworkProxyInputs();
+        }
+
+        syncSyncNetworkProxyInputs() {
+            const proxy = this.syncNetworkConfig?.httpProxy || '';
+            this.container?.querySelectorAll('.lumina-sync-http-proxy').forEach(input => {
+                if (input.value !== proxy) input.value = proxy;
+            });
+        }
+
+        bindSyncNetworkProxyEvents() {
+            this.container?.querySelectorAll('.lumina-sync-http-proxy').forEach(input => {
+                input.addEventListener('input', () => {
+                    if (!this.syncNetworkConfig) this.syncNetworkConfig = { ...DEFAULT_SYNC_NETWORK_CONFIG };
+                    this.syncNetworkConfig.httpProxy = input.value.trim();
+                    this.syncSyncNetworkProxyInputs();
+                });
+                input.addEventListener('blur', async () => {
+                    this.saveSyncNetworkProxyFromInputs();
+                    await this.saveConfig();
+                });
+            });
+        }
+
+        isDesktopRuntime() {
+            const frontEnd = getFrontend();
+            return frontEnd === 'desktop' || frontEnd === 'desktop-window';
+        }
+
+        buildFetchLikeResponse(status, statusText, rawHeaders = {}, bodyBuffer = null, url = '') {
+            const { Buffer } = require('buffer');
+            const headers = new Headers();
+            Object.entries(rawHeaders || {}).forEach(([key, value]) => {
+                if (Array.isArray(value)) {
+                    headers.set(key, value.join(', '));
+                } else if (value !== undefined && value !== null) {
+                    headers.set(key, String(value));
+                }
+            });
+            let buffer = Buffer.isBuffer(bodyBuffer) ? bodyBuffer : Buffer.from(bodyBuffer || '');
+            const encoding = (headers.get('content-encoding') || '').toLowerCase();
+            if (encoding) {
+                try {
+                    const zlib = require('zlib');
+                    if (encoding.includes('gzip')) {
+                        buffer = zlib.gunzipSync(buffer);
+                    } else if (encoding.includes('br')) {
+                        buffer = zlib.brotliDecompressSync(buffer);
+                    } else if (encoding.includes('deflate')) {
+                        buffer = zlib.inflateSync(buffer);
+                    }
+                    headers.delete('content-encoding');
+                    headers.delete('content-length');
+                } catch (e) {
+                    console.warn('[轻语] 解压代理响应失败，使用原始响应', e);
+                }
+            }
+            return {
+                ok: status >= 200 && status < 300,
+                status,
+                statusText: statusText || `HTTP ${status}`,
+                headers,
+                url,
+                text: async () => buffer.toString('utf8'),
+                json: async () => JSON.parse(buffer.toString('utf8') || 'null'),
+                blob: async () => new Blob([buffer], { type: headers.get('content-type') || 'application/octet-stream' })
+            };
+        }
+
+        async nodeHttpProxyFetch(url, options = {}, proxyUrl = '', redirectCount = 0) {
+            const { Buffer } = require('buffer');
+            const normalizedProxy = this.normalizeSyncHttpProxy(proxyUrl);
+            if (String(proxyUrl || '').trim() && !normalizedProxy) {
+                throw new Error('仅支持 http://host:port 格式的 HTTP 代理');
+            }
+            if (!this.isDesktopRuntime()) {
+                throw new Error('手动 HTTP 代理仅支持思源桌面端');
+            }
+
+            const targetUrl = new URL(String(url));
+            const proxy = new URL(normalizedProxy);
+            const headers = { ...(options.headers || {}) };
+            const method = (options.method || 'GET').toUpperCase();
+            const bodyBuffer = options.body === undefined || options.body === null
+                ? null
+                : Buffer.isBuffer(options.body)
+                    ? options.body
+                    : Buffer.from(String(options.body));
+            const timeout = Number(options.timeout || 30000);
+
+            if (bodyBuffer && !Object.keys(headers).some(key => key.toLowerCase() === 'content-length')) {
+                headers['Content-Length'] = String(bodyBuffer.length);
+            }
+
+            const response = targetUrl.protocol === 'https:'
+                ? this.nodeHttpsProxyFetch(targetUrl, { method, headers, bodyBuffer, timeout }, proxy)
+                : this.nodePlainHttpProxyFetch(targetUrl, { method, headers, bodyBuffer, timeout }, proxy);
+            const result = await response;
+            const location = result.headers.get('location');
+            if (location && [301, 302, 303, 307, 308].includes(result.status) && redirectCount < 3) {
+                const nextUrl = new URL(location, targetUrl).href;
+                const nextOptions = { ...options };
+                if ([301, 302, 303].includes(result.status) && method !== 'GET' && method !== 'HEAD') {
+                    nextOptions.method = 'GET';
+                    delete nextOptions.body;
+                    nextOptions.headers = { ...(options.headers || {}) };
+                    Object.keys(nextOptions.headers).forEach(key => {
+                        if (key.toLowerCase() === 'content-length') delete nextOptions.headers[key];
+                    });
+                }
+                return this.nodeHttpProxyFetch(nextUrl, nextOptions, normalizedProxy, redirectCount + 1);
+            }
+            return result;
+        }
+
+        async nodePlainHttpProxyFetch(targetUrl, requestOptions, proxy) {
+            return new Promise((resolve, reject) => {
+                const { Buffer } = require('buffer');
+                const http = require('http');
+                const headers = { ...requestOptions.headers, Host: targetUrl.host };
+                const proxyAuth = this.getProxyAuthorizationHeader(proxy);
+                if (proxyAuth) headers['Proxy-Authorization'] = proxyAuth;
+
+                const req = http.request({
+                    host: proxy.hostname,
+                    port: Number(proxy.port || 80),
+                    method: requestOptions.method,
+                    path: targetUrl.href,
+                    headers,
+                    timeout: requestOptions.timeout
+                }, res => {
+                    const chunks = [];
+                    res.on('data', chunk => chunks.push(chunk));
+                    res.on('end', () => {
+                        resolve(this.buildFetchLikeResponse(
+                            res.statusCode || 0,
+                            res.statusMessage || '',
+                            res.headers || {},
+                            Buffer.concat(chunks),
+                            targetUrl.href
+                        ));
+                    });
+                });
+                req.on('timeout', () => req.destroy(new Error('代理请求超时')));
+                req.on('error', reject);
+                if (requestOptions.bodyBuffer) req.write(requestOptions.bodyBuffer);
+                req.end();
+            });
+        }
+
+        async nodeHttpsProxyFetch(targetUrl, requestOptions, proxy) {
+            return new Promise((resolve, reject) => {
+                const { Buffer } = require('buffer');
+                const http = require('http');
+                const https = require('https');
+                const tls = require('tls');
+                const agent = new https.Agent({
+                    keepAlive: false,
+                    createConnection: (connectOptions, callback) => {
+                        let finished = false;
+                        const finish = (err, socket) => {
+                            if (finished) return;
+                            finished = true;
+                            callback(err, socket);
+                        };
+                        const proxyHeaders = {};
+                        const proxyAuth = this.getProxyAuthorizationHeader(proxy);
+                        if (proxyAuth) proxyHeaders['Proxy-Authorization'] = proxyAuth;
+
+                        const connectReq = http.request({
+                            host: proxy.hostname,
+                            port: Number(proxy.port || 80),
+                            method: 'CONNECT',
+                            path: `${targetUrl.hostname}:${targetUrl.port || 443}`,
+                            headers: proxyHeaders,
+                            timeout: requestOptions.timeout
+                        });
+
+                        connectReq.on('connect', (res, socket, head) => {
+                            if ((res.statusCode || 0) < 200 || (res.statusCode || 0) >= 300) {
+                                socket.destroy();
+                                finish(new Error(`代理 CONNECT 失败: HTTP ${res.statusCode || 0}`));
+                                return;
+                            }
+                            if (head && head.length) socket.unshift(head);
+                            const secureSocket = tls.connect({
+                                socket,
+                                servername: targetUrl.hostname
+                            }, () => finish(null, secureSocket));
+                            secureSocket.on('error', finish);
+                        });
+
+                        connectReq.on('timeout', () => connectReq.destroy(new Error('代理 CONNECT 超时')));
+                        connectReq.on('error', finish);
+                        connectReq.end();
+                    }
+                });
+
+                const req = https.request({
+                    hostname: targetUrl.hostname,
+                    port: Number(targetUrl.port || 443),
+                    method: requestOptions.method,
+                    path: `${targetUrl.pathname || '/'}${targetUrl.search || ''}`,
+                    headers: { ...requestOptions.headers, Host: targetUrl.host },
+                    timeout: requestOptions.timeout,
+                    agent
+                }, res => {
+                    const chunks = [];
+                    res.on('data', chunk => chunks.push(chunk));
+                    res.on('end', () => {
+                        resolve(this.buildFetchLikeResponse(
+                            res.statusCode || 0,
+                            res.statusMessage || '',
+                            res.headers || {},
+                            Buffer.concat(chunks),
+                            targetUrl.href
+                        ));
+                    });
+                });
+                req.on('timeout', () => req.destroy(new Error('代理请求超时')));
+                req.on('error', reject);
+                if (requestOptions.bodyBuffer) req.write(requestOptions.bodyBuffer);
+                req.end();
+            });
+        }
+
+        getProxyAuthorizationHeader(proxy) {
+            if (!proxy.username && !proxy.password) return '';
+            const { Buffer } = require('buffer');
+            return `Basic ${Buffer.from(`${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`).toString('base64')}`;
+        }
+
         createForwardProxyResponse(data) {
             const headers = new Headers();
             const rawHeaders = data?.headers || {};
@@ -20826,6 +21115,11 @@ ipcRenderer.on('lumina-close', () => {
         }
 
         async externalFetch(url, options = {}, config = {}) {
+            const httpProxy = String(this.syncNetworkConfig?.httpProxy || '').trim();
+            if (httpProxy) {
+                return this.nodeHttpProxyFetch(url, options, httpProxy);
+            }
+
             if (!config.useForwardProxy) {
                 return fetch(url, options);
             }
